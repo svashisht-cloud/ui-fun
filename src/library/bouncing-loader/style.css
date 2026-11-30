@@ -1,0 +1,28 @@
+.bounce-loader {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 60px;
+}
+
+.bounce-loader span {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #000;
+  border-radius: 50%;
+  animation: bounce-loader-hop 0.6s cubic-bezier(0.3, 0, 0.7, 1) infinite alternate;
+}
+
+.bounce-loader span:nth-child(1) { background: #ff5d8f; }
+.bounce-loader span:nth-child(2) { background: #ffd23f; animation-delay: 0.15s; }
+.bounce-loader span:nth-child(3) { background: #3a86ff; animation-delay: 0.3s; }
+
+@keyframes bounce-loader-hop {
+  0%   { transform: translateY(0) scale(1.25, 0.75); }
+  30%  { transform: translateY(-10px) scale(1, 1); }
+  100% { transform: translateY(-40px) scale(0.9, 1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bounce-loader span { animation-duration: 1.8s; }
+}

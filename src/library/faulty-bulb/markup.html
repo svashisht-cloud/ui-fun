@@ -1,0 +1,29 @@
+<div class="fbulb" role="status" aria-label="Loading">
+  <div class="fbulb__halo"></div>
+  <svg class="fbulb__svg" viewBox="0 0 120 176" aria-hidden="true">
+    <defs>
+      <radialGradient id="fbulb-lit" cx="50%" cy="42%" r="60%">
+        <stop offset="0%" stop-color="#fffbe0" />
+        <stop offset="55%" stop-color="#ffe680" />
+        <stop offset="100%" stop-color="#ffc61a" />
+      </radialGradient>
+    </defs>
+    <!-- glass: unlit fill, then the lit layer whose opacity does all the work -->
+    <path class="fbulb__glass" d="M60 8C28 8 12 34 12 60c0 22 14 36 24 48 5 6 6 12 6 18h36c0-6 1-12 6-18 10-12 24-26 24-48C108 34 92 8 60 8Z" />
+    <path class="fbulb__lit" d="M60 8C28 8 12 34 12 60c0 22 14 36 24 48 5 6 6 12 6 18h36c0-6 1-12 6-18 10-12 24-26 24-48C108 34 92 8 60 8Z" />
+    <!-- filament + supports -->
+    <path class="fbulb__wire" d="M50 126 L51 84 M70 126 L69 84" />
+    <path class="fbulb__filament" d="M51 84 L54 74 L57 84 L60 74 L63 84 L66 74 L69 84" />
+    <!-- outline on top -->
+    <path class="fbulb__outline" d="M60 8C28 8 12 34 12 60c0 22 14 36 24 48 5 6 6 12 6 18h36c0-6 1-12 6-18 10-12 24-26 24-48C108 34 92 8 60 8Z" />
+    <path class="fbulb__shine" d="M30 50c2-14 12-26 26-29" />
+    <!-- screw base -->
+    <rect class="fbulb__base" x="40" y="126" width="40" height="32" rx="4" />
+    <path class="fbulb__thread" d="M40 136 H80 M40 146 H80" />
+    <path class="fbulb__tip" d="M50 158 h20 l-4 10 h-12 Z" />
+  </svg>
+  <div class="fbulb__caption">
+    <span class="fbulb__wait">warming up…</span>
+    <span class="fbulb__ready">ready!</span>
+  </div>
+</div>

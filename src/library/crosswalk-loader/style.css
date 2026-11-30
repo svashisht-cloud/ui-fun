@@ -1,0 +1,140 @@
+/* Seconds left on the countdown. Registered as an integer so it can animate. */
+@property --xwalk-sec {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.xwalk {
+  /* one cycle = 6s of "wait" + 5s of "walk" (the switch happens at 6/11 = 54.55%) */
+  --xwalk-duration: 11s;
+  --xwalk-loops: infinite; /* set to 1 to play once and stay on WALK */
+  --xwalk-hand: #ff7a1a;
+  --xwalk-walk: #eef4ff;
+
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: #ffc61a; /* classic yellow signal housing */
+  border: 3px solid #000;
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 #000;
+}
+
+.xwalk__lens,
+.xwalk__count {
+  position: relative;
+  overflow: hidden;
+  background: #0b0b0b;
+  border: 3px solid #000;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px #2a2a2a;
+}
+
+.xwalk__lens {
+  width: 92px;
+  height: 92px;
+}
+
+/* LED mesh: a dark grid of holes laid over the lit shapes */
+.xwalk__lens::after,
+.xwalk__count::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle, transparent 0.9px, rgba(11, 11, 11, 0.9) 1.4px) 0 0 / 3px 3px;
+  pointer-events: none;
+}
+
+.xwalk__icon {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  opacity: 0.07; /* unlit LEDs still show faintly */
+}
+
+.xwalk__hand {
+  fill: var(--xwalk-hand);
+  filter: drop-shadow(0 0 3px var(--xwalk-hand));
+  animation: xwalk-hand var(--xwalk-duration) linear var(--xwalk-loops) both;
+}
+
+.xwalk__walker {
+  fill: var(--xwalk-walk);
+  stroke: var(--xwalk-walk);
+  filter: drop-shadow(0 0 6px var(--xwalk-walk));
+  animation: xwalk-walker var(--xwalk-duration) linear var(--xwalk-loops) both;
+}
+
+.xwalk__limbs path {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* stride: limbs swing past each other (legs ±28°, arms ±32°); opposite arm + leg move together */
+.xwalk__leg { transform-origin: 28px 42px; }
+.xwalk__arm { transform-origin: 31px 24px; }
+.xwalk__leg--front, .xwalk__arm--back  { animation: xwalk-stride 0.7s ease-in-out infinite alternate; }
+.xwalk__leg--back,  .xwalk__arm--front { animation: xwalk-stride 0.7s ease-in-out infinite alternate-reverse; }
+.xwalk__arm { animation-name: xwalk-arm-swing; }
+
+/* body dips at mid-stride and rises at full extension (twice per stride) */
+.xwalk__limbs, .xwalk__walker circle { animation: xwalk-bob 0.35s ease-in-out infinite alternate; }
+
+.xwalk__count {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 54px;
+  font: 700 46px/1 "Courier New", ui-monospace, monospace;
+  color: var(--xwalk-hand);
+  text-shadow: 0 0 8px var(--xwalk-hand);
+  counter-reset: xwalk-sec var(--xwalk-sec);
+  animation: xwalk-count var(--xwalk-duration) linear var(--xwalk-loops) both;
+}
+
+.xwalk__count::after {
+  content: counter(xwalk-sec);
+}
+
+/* 6 → 1, one number per real second, then blank while WALK is on */
+@keyframes xwalk-count {
+  0%      { --xwalk-sec: 6; color: var(--xwalk-hand); animation-timing-function: steps(6, jump-end); }
+  54.55%  { --xwalk-sec: 0; color: var(--xwalk-hand); }
+  54.56%, 100% { --xwalk-sec: 0; color: transparent; text-shadow: none; }
+}
+
+@keyframes xwalk-hand {
+  0%, 54.54%   { opacity: 1; }
+  54.55%, 100% { opacity: 0.07; }
+}
+
+@keyframes xwalk-walker {
+  0%, 54.54%   { opacity: 0.07; }
+  54.55%, 100% { opacity: 1; }
+}
+
+@keyframes xwalk-stride {
+  from { transform: rotate(-28deg); }
+  to   { transform: rotate(28deg); }
+}
+
+@keyframes xwalk-arm-swing {
+  from { transform: rotate(32deg); }
+  to   { transform: rotate(-32deg); }
+}
+
+@keyframes xwalk-bob {
+  from { translate: 0 -1.5px; }
+  to   { translate: 0 1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xwalk__leg, .xwalk__arm, .xwalk__limbs, .xwalk__walker circle { animation: none; }
+}

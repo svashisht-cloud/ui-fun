@@ -1,0 +1,61 @@
+.squishy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font: 700 16px system-ui, sans-serif;
+  cursor: pointer;
+  user-select: none;
+}
+
+.squishy-toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.squishy-toggle__track {
+  position: relative;
+  width: 64px;
+  height: 34px;
+  background: #fff;
+  border: 3px solid #000;
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 #000;
+  transition: background 0.25s ease;
+}
+
+.squishy-toggle__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  background: #ff5d8f;
+  border: 3px solid #000;
+  border-radius: 999px;
+  transition: left 0.35s cubic-bezier(0.68, -0.6, 0.32, 1.6), width 0.15s ease, background 0.25s ease;
+}
+
+/* squish: thumb stretches while pressed */
+.squishy-toggle:active .squishy-toggle__thumb {
+  width: 36px;
+}
+
+.squishy-toggle input:checked + .squishy-toggle__track {
+  background: #ffd23f;
+}
+
+.squishy-toggle input:checked + .squishy-toggle__track .squishy-toggle__thumb {
+  left: calc(100% - 28px - 3px); /* thumb width + 3px gap, mirrors left: 3px */
+  background: #06d6a0;
+}
+
+.squishy-toggle:active input:checked + .squishy-toggle__track .squishy-toggle__thumb {
+  left: calc(100% - 36px - 3px);
+}
+
+.squishy-toggle input:focus-visible + .squishy-toggle__track {
+  outline: 3px solid #3a86ff;
+  outline-offset: 3px;
+}

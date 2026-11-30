@@ -1,0 +1,42 @@
+<button class="cotton-btn" type="button">
+  <span class="cotton-btn__puff" aria-hidden="true"></span>
+  <span class="cotton-btn__label">Squish me</span>
+</button>
+
+<!-- SVG filter: fuzzy cotton edges + fiber grain + a movable "dent" warp -->
+<svg class="cotton-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="cotton-filter" x="-20%" y="-45%" width="140%" height="190%" color-interpolation-filters="sRGB">
+    <!-- 1. dent warp: a displacement map positioned under the cursor by the script -->
+    <feFlood flood-color="rgb(128,128,128)" result="neutral" />
+    <feImage class="cotton-dent-map" href="" x="0" y="0" width="0" height="0" preserveAspectRatio="none" result="dentImg" />
+    <feComposite in="dentImg" in2="neutral" operator="over" result="dentMap" />
+    <feDisplacementMap class="cotton-dent-warp" in="SourceGraphic" in2="dentMap" scale="0" xChannelSelector="R" yChannelSelector="G" result="dented" />
+    <!-- 2. irregular outline: gentle low-frequency wobble (keeps the pill shape) -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="4" result="lumpNoise" />
+    <feDisplacementMap in="dented" in2="lumpNoise" scale="5" xChannelSelector="R" yChannelSelector="G" result="lumpy" />
+    <!-- 3. frayed fibres: fine noise roughens the edge -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="11" result="wispNoise" />
+    <feDisplacementMap in="lumpy" in2="wispNoise" scale="5" xChannelSelector="R" yChannelSelector="G" result="wispy" />
+    <!-- 4. fuzzy halo: a blurred, frayed copy behind the edge looks like loose fibres -->
+    <feGaussianBlur in="wispy" stdDeviation="2.5" result="haloBlur" />
+    <feDisplacementMap in="haloBlur" in2="wispNoise" scale="10" xChannelSelector="G" yChannelSelector="R" result="haloFray" />
+    <feColorMatrix in="haloFray" type="matrix"
+      values="1 0 0 0 0
+              0 1 0 0 0
+              0 0 1 0 0
+              0 0 0 0.75 0" result="halo" />
+    <!-- 5. fibre grain: very faint lavender specks, kept inside the shape -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="grainNoise" />
+    <feColorMatrix in="grainNoise" type="matrix"
+      values="0 0 0 0 0.62
+              0 0 0 0 0.57
+              0 0 0 0 0.74
+              0.8 0 0 0 -0.42" result="grain" />
+    <feComposite in="grain" in2="wispy" operator="in" result="grainInside" />
+    <feMerge>
+      <feMergeNode in="halo" />
+      <feMergeNode in="wispy" />
+      <feMergeNode in="grainInside" />
+    </feMerge>
+  </filter>
+</svg>

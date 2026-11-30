@@ -1,0 +1,55 @@
+.glow-btn {
+  position: relative;
+  padding: 14px 32px;
+  font: 700 16px/1 system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  isolation: isolate;
+  /* the animated gradient IS the button background; ::before covers it, leaving a 3px ring */
+  background: linear-gradient(90deg, #ff5d8f, #ffd23f, #06d6a0, #3a86ff, #ff5d8f);
+  background-size: 300% 100%;
+  animation: glow-btn-shift 4s linear infinite;
+  transition: transform 0.2s ease;
+}
+
+/* dark inner fill (negative z-index stays above the bg, below the text) */
+.glow-btn::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: 9px;
+  background: #111;
+}
+
+/* blurred glow that fades in on hover */
+.glow-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: 12px;
+  background: inherit;
+  filter: blur(16px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.glow-btn:hover {
+  transform: translateY(-2px);
+}
+
+.glow-btn:hover::after {
+  opacity: 1;
+}
+
+.glow-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+@keyframes glow-btn-shift {
+  to { background-position: 300% 0; }
+}

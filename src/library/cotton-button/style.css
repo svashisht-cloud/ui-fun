@@ -1,0 +1,79 @@
+.cotton-btn {
+  /* driven by the script; these defaults are the resting state */
+  --x: 50%;
+  --y: 50%;
+  --r: 34px;   /* dent radius */
+  --d: 0;      /* dent depth: 0 = untouched, 1 = fully pressed */
+  --s: 0;      /* squish: like --d but dips below 0 when it puffs back up */
+  --tx: 0px;   /* label nudge toward the dent */
+  --ty: 0px;
+
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 230px;
+  height: 88px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cotton-btn__puff {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background:
+    /* lit lower wall of the dent (light comes from above) */
+    radial-gradient(
+      circle calc(var(--r) * 0.75) at var(--x) calc(var(--y) + var(--r) * 0.45),
+      rgba(255, 255, 255, calc(var(--d) * 0.9)),
+      transparent 70%
+    ),
+    /* shadowed upper wall + floor of the dent */
+    radial-gradient(
+      circle var(--r) at var(--x) calc(var(--y) - var(--r) * 0.12),
+      rgba(120, 108, 150, calc(var(--d) * 0.38)) 0%,
+      rgba(120, 108, 150, calc(var(--d) * 0.16)) 50%,
+      transparent 78%
+    ),
+    /* the puff's own soft volume */
+    radial-gradient(120% 150% at 38% 18%, #ffffff 0%, #fcfaf7 42%, #ece6f1 78%, #ddd5e6 100%);
+  box-shadow:
+    inset 0 -12px 20px rgba(150, 138, 175, 0.35),
+    inset 0 10px 16px #fff,
+    0 calc(16px - 9px * var(--d)) calc(30px - 12px * var(--d)) rgba(90, 78, 125, 0.28);
+  filter: url(#cotton-filter);
+  /* pressed cotton flattens a touch and spreads sideways */
+  transform: scale(calc(1 + var(--s) * 0.02), calc(1 - var(--s) * 0.06));
+}
+
+.cotton-btn__label {
+  position: relative;
+  font: 700 18px/1 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  color: #6d6283;
+  text-shadow: 0 1px 0 #fff;
+  transform: translate(var(--tx), var(--ty)) scale(calc(1 - var(--s) * 0.06));
+  pointer-events: none;
+}
+
+.cotton-btn:focus-visible {
+  outline: none;
+}
+
+.cotton-btn:focus-visible .cotton-btn__puff {
+  box-shadow:
+    inset 0 -12px 20px rgba(150, 138, 175, 0.35),
+    inset 0 10px 16px #fff,
+    0 0 0 4px #b9a7ff;
+}
+
+.cotton-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}

@@ -1,0 +1,117 @@
+.lcd-field {
+  /* character geometry + LCD colours */
+  --char-w: 21px;
+  --char-h: 32px;
+  --seg-on: #1b2616;
+  --seg-off: rgba(27, 38, 22, 0.08);        /* faint "ghost" of unlit segments */
+  --seg-placeholder: rgba(27, 38, 22, 0.32);
+
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  font-family: system-ui, sans-serif;
+  background: linear-gradient(#3b3e44, #282a2e);
+  border: 3px solid #000;
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 #000, inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  cursor: text;
+}
+
+.lcd-field__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lcd-field__label {
+  font: 700 11px/1 system-ui, sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d9dde3;
+}
+
+.lcd-field__solar {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: #15161a;
+  border-radius: 3px;
+}
+
+.lcd-field__solar i {
+  width: 13px;
+  height: 9px;
+  background: linear-gradient(135deg, #4a3442, #2a1d26 60%, #3a2834);
+  border-radius: 1px;
+}
+
+.lcd-field__screen {
+  position: relative;
+  display: flex;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, #c6d4ae, #a8b98f);
+  border: 2px solid #111;
+  border-radius: 6px;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.lcd-field:focus-within .lcd-field__screen {
+  outline: 3px solid #ffd23f;
+  outline-offset: 2px;
+}
+
+/* the real input sits invisibly on top: focus, typing, forms, screen readers */
+.lcd-field__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: 16px; /* stops iOS zooming in on focus */
+  border: 0;
+  opacity: 0;
+  cursor: text;
+}
+
+.lcd-field__chars {
+  display: flex;
+  gap: 2px;
+  transform: skewX(-6deg);
+}
+
+/* one 14-segment character (SVG built by the script) */
+.seg14 {
+  display: block;
+  width: var(--char-w);
+  height: var(--char-h);
+  overflow: visible;
+}
+
+.seg14 polygon,
+.seg14 rect {
+  fill: var(--seg-off);
+}
+
+.seg14 .on {
+  fill: var(--seg-on);
+}
+
+.lcd-field.is-placeholder .seg14 .on {
+  fill: var(--seg-placeholder);
+}
+
+/* blinking cursor: the bottom bar of the next empty character */
+.seg14.is-cursor .seg14__d {
+  animation: lcd-cursor 1s steps(1) infinite;
+}
+
+@keyframes lcd-cursor {
+  0%  { fill: var(--seg-on); }
+  50% { fill: var(--seg-off); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg14.is-cursor .seg14__d { animation: none; fill: var(--seg-on); }
+}

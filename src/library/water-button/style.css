@@ -1,0 +1,50 @@
+.water-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 240px;
+  height: 84px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  /* pool look: white coping, deep-teal rim, turquoise water (also the no-JS fallback) */
+  background: linear-gradient(#8fe3f0, #43b8d3);
+  border: 4px solid #eafaff;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 3px #0b5d78,
+    0 7px 0 3px #0b5d78,
+    0 14px 24px rgba(8, 80, 110, 0.35);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.water-btn:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 0 0 3px #0b5d78,
+    0 3px 0 3px #0b5d78,
+    0 8px 16px rgba(8, 80, 110, 0.3);
+}
+
+.water-btn:focus-visible {
+  outline: 3px solid #ffd23f;
+  outline-offset: 6px;
+}
+
+/* the label is what screen readers read; the canvas re-draws it under the water */
+.water-btn__label {
+  font: 700 19px/1 "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  color: #08465e;
+}
+
+.water-btn__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

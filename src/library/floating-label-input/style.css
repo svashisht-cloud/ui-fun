@@ -1,0 +1,53 @@
+.float-field {
+  position: relative;
+  width: 260px;
+  font-family: system-ui, sans-serif;
+}
+
+.float-field__input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 20px 14px 8px;
+  font-size: 16px;
+  background: #fff;
+  border: 3px solid #000;
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 #000;
+  outline: none;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.float-field__input:focus {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #3a86ff;
+}
+
+.float-field__label {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: #666;
+  pointer-events: none;
+  transition: all 0.18s ease;
+}
+
+/* float when focused OR filled (placeholder=" " trick) */
+.float-field__input:focus + .float-field__label,
+.float-field__input:not(:placeholder-shown) + .float-field__label {
+  top: 6px;
+  transform: none;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #000;
+  background: #ffd23f;
+}
+
+.float-field__input:focus + .float-field__label {
+  top: 4px;
+  transform: translate(-2px, -2px);
+}

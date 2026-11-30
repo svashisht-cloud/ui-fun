@@ -1,0 +1,162 @@
+/* Registered so they can animate smoothly and be combined with calc() */
+@property --fbulb-power {   /* how bright the bulb is trying to be: 0..1 */
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --fbulb-faulty {  /* 1 = flickering, 0 = fixed */
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --fbulb-dip {     /* current flicker dip: 0 = no dip, 1 = fully out */
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.fbulb {
+  /* one cycle = ~5s struggling (70%) + ~2s lit (30%) */
+  --fbulb-duration: 7s;
+  --fbulb-loops: infinite; /* set to 1 to play once and stay lit */
+
+  /* brightness actually shown = power, minus flicker dips while faulty */
+  --fbulb-light: calc(var(--fbulb-power) * (1 - var(--fbulb-faulty) * var(--fbulb-dip)));
+
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation:
+    fbulb-cycle var(--fbulb-duration) linear var(--fbulb-loops) both,
+    fbulb-flicker 2.3s linear infinite;
+}
+
+.fbulb__svg {
+  position: relative;
+  width: 110px;
+  height: auto;
+  overflow: visible;
+}
+
+.fbulb__halo {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 64, 0.75) 0%, rgba(255, 214, 64, 0.25) 40%, transparent 68%);
+  transform: translateX(-50%) scale(calc(0.7 + var(--fbulb-light) * 0.35));
+  opacity: calc(var(--fbulb-light) * var(--fbulb-light));
+  pointer-events: none;
+}
+
+.fbulb__glass { fill: rgba(255, 255, 255, 0.55); }
+
+.fbulb__lit {
+  fill: url(#fbulb-lit);
+  opacity: var(--fbulb-light);
+}
+
+.fbulb__outline {
+  fill: none;
+  stroke: #000;
+  stroke-width: 3.5;
+}
+
+.fbulb__shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.fbulb__wire {
+  fill: none;
+  stroke: #5a4a3a;
+  stroke-width: 2;
+}
+
+.fbulb__filament {
+  fill: none;
+  stroke: #6b5a48;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  /* filament heats from dull brown towards glowing white-orange */
+  stroke: color-mix(in srgb, #fff3b0 calc(var(--fbulb-light) * 100%), #6b5a48);
+  filter: drop-shadow(0 0 calc(var(--fbulb-light) * 5px) #ffb300);
+}
+
+.fbulb__base {
+  fill: #b9b9c4;
+  stroke: #000;
+  stroke-width: 3;
+}
+
+.fbulb__thread {
+  stroke: #000;
+  stroke-width: 2.5;
+}
+
+.fbulb__tip {
+  fill: #333;
+  stroke: #000;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+/* caption swaps from "warming up…" to "ready!" when the bulb catches */
+.fbulb__caption {
+  position: relative;
+  display: grid;
+  font: 700 13px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fbulb__caption > span {
+  grid-area: 1 / 1;
+  justify-self: center;
+}
+
+.fbulb__wait  { color: #8a7e6a; opacity: calc(1 - var(--fbulb-power) * var(--fbulb-power) * var(--fbulb-power)); }
+.fbulb__ready { color: #f0a000; text-shadow: 0 0 8px rgba(255, 198, 26, 0.7); opacity: calc(1 - var(--fbulb-faulty)); }
+
+/* Power creeps up while it struggles, one last dip... then it catches. */
+@keyframes fbulb-cycle {
+  0%     { --fbulb-power: 0.3;  --fbulb-faulty: 1; }
+  66%    { --fbulb-power: 0.68; --fbulb-faulty: 1; }
+  69%    { --fbulb-power: 0.02; --fbulb-faulty: 1; }
+  70%    { --fbulb-power: 1.15; --fbulb-faulty: 0; }
+  74%    { --fbulb-power: 1;    --fbulb-faulty: 0; }
+  100%   { --fbulb-power: 1;    --fbulb-faulty: 0; }
+}
+
+/*
+  One 2.3s flicker loop: a quick double blink, a slow brown-out sag, then a
+  triple stutter. Dips go almost fully dark, but there are never more than
+  3 flashes in any one-second window (WCAG 2.3.1).
+*/
+@keyframes fbulb-flicker {
+  0%, 3.9%     { --fbulb-dip: 0.08; }
+  4.3%, 6%     { --fbulb-dip: 1; }    /* blink */
+  6.4%, 9.2%   { --fbulb-dip: 0.15; }
+  9.6%, 10.8%  { --fbulb-dip: 0.95; } /* blink */
+  11.2%, 25%   { --fbulb-dip: 0.08; }
+  32%, 38%     { --fbulb-dip: 0.6; }  /* brown-out: slow sag, not a flash */
+  44%, 54%     { --fbulb-dip: 0.08; }
+  54.4%, 55.6% { --fbulb-dip: 1; }    /* stutter 1 */
+  56%, 58.4%   { --fbulb-dip: 0.2; }
+  58.8%, 59.6% { --fbulb-dip: 1; }    /* stutter 2 */
+  60%, 62.6%   { --fbulb-dip: 0.2; }
+  63%, 64.6%   { --fbulb-dip: 0.9; }  /* stutter 3 */
+  65%, 100%    { --fbulb-dip: 0.08; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbulb { animation: fbulb-cycle var(--fbulb-duration) linear var(--fbulb-loops) both; }
+}
